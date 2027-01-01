@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from datetime import datetime, timezone
 import streamlit as st
 from API import validate, LABELS, get_prediction, report, extract_features
@@ -38,7 +40,7 @@ if "result" in state:
     with st.container(border=True):
         st.text(host)
         left, right = st.columns(2)
-        left.metric("Model score", f"{score:.2f}%")
+        left.metric("Model score", ">99.99%" if 99.995 <= score < 100 else f"{score:.2f}%")
         right.metric("Decision threshold", "50%")
         st.progress(score / 100)
         if score >= 50:
@@ -60,3 +62,22 @@ if state.history:
         st.rerun()
 else:
     st.caption("Your last 50 analyses will appear here.")
+
+
+st.divider()
+st.subheader("Model performance")
+st.caption("Saved evaluation · 90,034 test URLs · Separate hostnames across splits")
+metrics = json.loads(Path(__file__).with_name("metrics.json").read_text())
+for cell, name, key in zip(st.columns(4), ["Accuracy", "Precision", "Recall", "F1"],
+                           ["accuracy_score", "precision_score", "recall_score", "f1_score"]):
+    cell.metric(name, f"{metrics[key]:.2%}")
+st.caption(f"ROC-AUC {metrics['roc_auc']:.4f}  ·  Malicious is the positive class")
+tn, fp, fn, tp = metrics["confusion_matrix_TN_FP_FN_TP"]
+with st.container(border=True):
+    st.markdown("**Confusion matrix**")
+    for row in [("Actual class", "Predicted benign", "Predicted malicious"),
+                ("Benign", f":green[{tn:,} correct]", f":orange[{fp:,} false alarms]"),
+                ("Malicious", f":orange[{fn:,} missed]", f":green[{tp:,} detected]")]:
+        for cell, label in zip(st.columns(3), row):
+            cell.markdown(label)
+    st.caption("These figures describe the saved test run. New links may behave differently.")

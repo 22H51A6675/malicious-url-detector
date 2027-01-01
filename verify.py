@@ -1,7 +1,7 @@
 from API import get_prediction, load_model, validate
 
-examples = [("https://www.google.com", 0.952), ("https://www.amazon.in", 1.038),
-            ("http://192.0.2.10/login/verify-account?id=123456", 98.513)]
+examples = [("https://www.google.com", 0.733), ("https://www.amazon.in", 0.746),
+            ("http://192.0.2.10/login/verify-account?id=123456", 100.000)]
 
 if __name__ == "__main__":
     for url, expected in examples:

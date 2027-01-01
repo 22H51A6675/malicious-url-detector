@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from Feature_Extractor import extract_features
 
-MODEL = Path(__file__).parent / "models" / "Malicious_URL_Prediction.h5"
+MODEL = Path(__file__).parent / "models" / "candidate.keras"
 LABELS = ["Network location length", "Path length", "First directory length",
           "Hyphens", "At signs", "Question marks", "Percent signs", "Dots",
           "Equals signs", "http occurrences (includes https)", "https occurrences",

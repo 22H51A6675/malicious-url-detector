@@ -28,3 +28,17 @@ class Tests(unittest.TestCase):
         self.assertNotIn("private", data)
         app.button[-1].click().run()
         self.assertFalse(app.session_state["history"])
+
+    def test_saved_metrics(self):
+        import json
+        from pathlib import Path
+        m = json.loads(Path("metrics.json").read_text())
+        tn, fp, fn, tp = m["confusion_matrix_TN_FP_FN_TP"]
+        self.assertEqual(tn + fp + fn + tp, 90034)
+        self.assertAlmostEqual((tn + tp)/90034, m["accuracy_score"])
+        self.assertAlmostEqual(tp/(tp+fp), m["precision_score"])
+        self.assertAlmostEqual(tp/(tp+fn), m["recall_score"])
+        self.assertAlmostEqual(2*tp/(2*tp+fp+fn), m["f1_score"])
+        app = AppTest.from_file("Main.py").run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.metric[0].value, "99.65%")
