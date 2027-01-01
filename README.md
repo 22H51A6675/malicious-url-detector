@@ -1,64 +1,42 @@
-# 🔐 Malicious URL Detection
+# Malicious URL Detector
 
- A real-time malicious URL detection system built using Deep Learning (MLP) and Streamlit. This project analyzes structural and lexical features of URLs to predict whether they are safe or malicious, helping protect users from phishing attacks and online threats. Includes a trained model, feature extractor, API logic, and a user-friendly web interface.
+A local Streamlit dashboard for inspecting the 16 numerical features of a URL and scoring them with the original Keras MLP. The app does not visit submitted sites. A low score cannot establish safety. The score is not a calibrated probability.
 
----
+## Dashboard
 
-## 🚀 Features
+| Below threshold · 0.95% | Flagged · 98.51% |
+| --- | --- |
+| ![Google URL analysis](docs/dashboard/low.webp) | ![Synthetic IP URL analysis](docs/dashboard/flagged.webp) |
 
-- ✅ **Detect Fake or Real URLs** using a trained Machine Learning model.
-- 🌐 **Streamlit Web App** for an intuitive and responsive frontend.
-- 🧠 **AI-Driven Prediction** for accurate classification of URLs.
-- 📄 **Save Results as PDF** to keep a record of predictions and analysis.
-- 🔁 **Clear Cache** functionality for fresh sessions.
-- 🎨 **Custom Themes & Text Color** options for accessibility and personalization.
-- 🖥️ **Screen Sharing** for collaborative analysis or demos.
-- 🎙️ **Record Voice & Screen** while interacting with the tool — useful for tutorials, walkthroughs, or training sessions.
-- ☁️ **Free Deployment** on platforms like Streamlit Cloud.
+<details>
+<summary>Inspect input features and session history</summary>
 
----
+| Google example | Synthetic example |
+| --- | --- |
+| ![Feature counts](docs/dashboard/features.webp) | ![URL features and two session results](docs/dashboard/history.webp) |
 
-## 🧠 How It Works
+</details>
 
-1. The user inputs a URL (e.g., `https://example.com`).
-2. Feature extraction is done from the URL (e.g., length, presence of special characters, domain age).
-3. The extracted features are passed into a Machine Learning model (e.g., Random Forest, SVM).
-4. The model predicts whether the URL is **legitimate** or **malicious**.
-5. Users can interact with the prediction results and export them as a **PDF report**.
+## Windows PowerShell
 
----
+Open the repository root in VS Code. Use Python 3.13 and run each command separately.
 
-## 📦 Tech Stack
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe verify.py
+.\.venv\Scripts\python.exe -m unittest
+.\.venv\Scripts\python.exe -m streamlit run Main.py
+```
 
-| Layer       | Technologies |
-|-------------|--------------|
-| 🧠 AI/ML     | Scikit-learn, Pandas, NumPy |
-| 🖥️ Frontend  | Streamlit |
-| 📁 Backend   | Python |
-| 📊 Model     | Trained ML Classifier (e.g., Random Forest) |
-| 📃 Output    | PDF generation using `fpdf` / `reportlab` |
-| 📺 Extras    | Screen recorder, voice capture (via browser extensions or Python wrappers) |
+If the original app is running, stop it with Ctrl+C first. Enter a complete HTTP or HTTPS URL. Avoid private links. Download CSV exports up to 50 session results including hostnames, times, scores and decisions. Clear session history removes the displayed results and session records. Downloaded CSVs stay on disk.
 
----
+## How it works
 
-## 📷 Screenshots
+Run the Streamlit dashboard through `Main.py`. The older `app.py` is a separate Flask placeholder.
 
-| Interface Page | PDF Report | Theme Customization | Output |
-|------------------|------------|----------------------| ----------------------|
-| ![1](https://github.com/22H51A6675/malicious-url-detector/blob/f1fd4c29e5dec1fe15e17c9a4e5fca141915fd8b/Interface.png) | ![2](https://github.com/22H51A6675/malicious-url-detector/blob/febfde5704f56e008f88ed235654d77a8a0d305d/save_as_pdf.png) | ![3](https://github.com/22H51A6675/malicious-url-detector/blob/be648c21d6065b96a5b5d6a7d4a371a7f86576b0/theme.png) | ![3](https://github.com/22H51A6675/malicious-url-detector/blob/b4682a18c4e214684e32010449df7f921448edb8/output.png) |
+Main.py validates the address and presents the results. API.py caches one model per Python process, loads it without the training optimizer, and classifies unrounded scores at or above 50% as flagged. Restart after replacing the model. Feature_Extractor.py and Url_Features.py preserve the original feature order and heuristics. The IP pattern feature is a legacy heuristic, not a comprehensive IP parser.
 
+The model uses 16 inputs, three ReLU layers (32, 16, 8), and a sigmoid output. verify.py checks three reference scores and cache reuse. These are regression checks, not an accuracy evaluation. test_app.py uses mock scores for the UI tests.
 
----
-
-## 🛠️ Installation & Setup
-
-```bash
-# Clone the repository
-git clone https://github.com//22H51A6675/malicious-url-detector.git
-cd malicious-url-detector
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the app
-streamlit run Main.py
+[Source repository](https://github.com/22H51A6675/malicious-url-detector)
