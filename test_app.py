@@ -30,7 +30,7 @@ class Tests(unittest.TestCase):
             app.text_input[0].set_value(url)
             app.button[0].click().run()
             self.assertFalse(app.exception)
-        self.assertIn("Flagged", app.error[0].value)
+        self.assertIn("Malicious", app.error[0].value)
         data = report(app.session_state["history"])
         self.assertIn("0.95", data)
         self.assertNotIn("private", data)
@@ -50,18 +50,16 @@ class Tests(unittest.TestCase):
         app = AppTest.from_file("Main.py").run()
         self.assertFalse(app.exception)
 
-    def test_review(self):
+    def test_binary_threshold(self):
         from decision import decide
-        self.assertEqual(decide(99.94, 52.84), "Needs review")
-        self.assertEqual(decide(50, 60), "Flagged")
-        self.assertEqual(decide(49, 90), "Needs review")
-        self.assertEqual(decide(49, 20), "Low score")
+        for x in (0, 49.999, 50, 99.94, 100):
+            self.assertEqual(decide(x), "Safe" if x < 50 else "Malicious")
 
     def test_live_model_inputs(self):
         app = AppTest.from_file("Main.py", default_timeout=60).run()
-        for url, label in [("https://chandra-malicious-url-detector.streamlit.app/", "Needs review"),
-                           ("https://example.com", "Needs review"),
-                           (examples[0][0], "Low score"), (examples[2][0], "Flagged")]:
+        for url, label in [("https://chandra-malicious-url-detector.streamlit.app/", "Malicious"),
+                           ("https://example.com", "Malicious"),
+                           (examples[0][0], "Safe"), (examples[2][0], "Malicious")]:
             app.text_input[0].set_value(url)
             app.button[0].click().run()
             self.assertFalse(app.exception)

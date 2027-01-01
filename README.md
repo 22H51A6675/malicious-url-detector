@@ -8,20 +8,9 @@ Two Keras classifiers inspect URL structure without visiting the website. The se
 
 345,021 of 345,738 benign examples in the source CSV started with `https://www.`, compared with 769 of 104,438 malicious examples. The original model relied heavily on this shortcut. The structural model removes the scheme and leading www before computing 16 features. Neither model uses an allowlist.
 
-The original score must reach 50 and the structural score must reach 60 for **Flagged**. Otherwise, original scores of 50 or higher or structural scores of 90 or higher trigger **Needs review**. Verify these destinations independently. Remaining results show **Low score**, which does not guarantee safety. These thresholds are heuristic and scores are uncalibrated.
+The primary model predicts **Malicious** at 50% or above and **Safe** below 50%. The structural score is for comparison only. Scores are uncalibrated. A Safe prediction cannot guarantee safety. The primary model can misclassify legitimate sites including this demo.
 
-## Development audit
-
-| Actual class | Low score | Needs review | Flagged |
-|---|---:|---:|---:|
-| Benign | 68,237 | 866 | 45 |
-| Malicious | 121 | 5,710 | 15,055 |
-
-The 90,034 examples have separate hostnames from training. The decision policy was adjusted after inspecting this set, so these counts are descriptive. Independent validation on newer domains is pending. Compared with the original model, fewer benign URLs receive direct flags (45 vs 149), but 866 require review. Review is an unresolved warning, not a correct prediction.
-
-## Historical V3 single-model results
-
-The following metrics, reference predictions and screenshots describe earlier versions only.
+## Primary model evaluation
 
 The [saved training run](metrics.json) used 450,167 rows after excluding 9 unparseable hosts. The split assigned 288,104 rows to training, 72,029 to validation and 90,034 to testing. No exact normalized hostname crossed splits. Related subdomains can still share a parent domain.
 

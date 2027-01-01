@@ -21,7 +21,8 @@ def audit(csv, split):
         return model.predict(x, batch_size=512, verbose=0).ravel()
     a = scores("candidate.keras", original)
     b = scores("structural.keras", extract_features)
-    results = [decide(float(x)*100, float(y)*100) for x,y in zip(a,b)]
+    print("Structural comparison", pd.crosstab(df.label.to_numpy(), b >= .5))
+    results = [decide(float(x)*100) for x in a]
     print(pd.crosstab(df.label.to_numpy(), results))
     subset = (df.result == 0) & ~df.url.str.startswith("https://www.")
     print("Benign outside common prefix", int(subset.sum()), "original flags", int((a[subset]>=.5).sum()))
