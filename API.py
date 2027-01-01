@@ -36,16 +36,16 @@ def validate(url):
     return host
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def load_model(path):
     from tensorflow import keras
     return keras.models.load_model(path, compile=False)
 
 
-def get_prediction(url, model_path=MODEL):
+def get_prediction(url, model_path=MODEL, extractor=extract_features):
     import numpy as np
     validate(url)
-    values = np.asarray([extract_features(url)], dtype=np.float32)
+    values = np.asarray([extractor(url)], dtype=np.float32)
     model = load_model(str(Path(model_path).resolve()))
     score = float(model(values, training=False)[0, 0]) * 100
     if not math.isfinite(score) or not 0 <= score <= 100:
@@ -55,7 +55,7 @@ def get_prediction(url, model_path=MODEL):
 
 def report(rows):
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=["Time (UTC)", "Host", "Score (%)", "Prediction"])
+    writer = csv.DictWriter(buf, fieldnames=["Time (UTC)", "Host", "Primary (%)", "Structural (%)", "Prediction"])
     writer.writeheader()
     writer.writerows(rows)
     return buf.getvalue()

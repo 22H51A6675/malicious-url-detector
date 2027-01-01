@@ -1,0 +1,16 @@
+{
+  "accuracy_score": 0.826809871826199,
+  "precision_score": 0.5963660197356443,
+  "recall_score": 0.7841616393756583,
+  "f1_score": 0.677490744379408,
+  "roc_auc": 0.8864232090137127,
+  "threshold": 0.5,
+  "confusion_matrix_TN_FP_FN_TP": [
+    58063,
+    11085,
+    4508,
+    16378
+  ],
+  "csv_sha256": "0e5ef804df0ad5fc176c0e4e31f655fd3320e6a19ce7d7694c9f1460cfd24d43",
+  "seed": 42
+}

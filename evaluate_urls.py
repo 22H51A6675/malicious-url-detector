@@ -54,7 +54,7 @@ def main():
         seen.update(hosts)
         print(name, len(idx), "rows,", len(hosts), "hosts, malicious %.2f%%" % (100*y[idx].mean()))
     print("Shared hostnames: 0")
-    root = Path("url-evaluation")
+    root = Path("url-evaluation-v4")
     root.mkdir(exist_ok=True)
     fingerprint = hashlib.sha256(args.csv.read_bytes()).hexdigest()
     manifest = root / "split.npz"
@@ -67,10 +67,10 @@ def main():
     print("Split verified:", manifest)
     if not args.train:
         return
-    from Feature_Extractor import extract_features
+    from features_v4 import extract_features
     from tensorflow import keras
     from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, roc_auc_score
-    model_path = root / "candidate.keras"
+    model_path = root / "structural.keras"
     if model_path.exists():
         raise FileExistsError("Candidate already exists. No model overwritten.")
     keras.utils.set_random_seed(SEED)
