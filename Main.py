@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 import streamlit as st
-from decision import decide
 import features_v4
 from API import MODEL
 from API import validate, LABELS, get_prediction, report, extract_features
@@ -32,7 +31,7 @@ if submitted:
             with st.spinner("Scoring URL features…"):
                 score = get_prediction(url)
                 second = get_prediction(url, MODEL.with_name("structural.keras"), features_v4.extract_features)
-            label = decide(score)
+            label = "Malicious" if score >= 50 else "Safe"
             state.result = (host, score, second, label, extract_features(url), features_v4.extract_features(url))
             state.history.insert(0, {"Time (UTC)": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                                      "Host": host, "Primary (%)": f"{score:.2f}", "Structural (%)": f"{second:.2f}", "Prediction": label})
